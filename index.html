@@ -344,14 +344,9 @@
 function marksToGradePoint(marks) {
   const m = parseFloat(marks);
   if (isNaN(m) || marks === '') return null;
-  if (m >= 90) return 10;
-  if (m >= 80) return 9;
-  if (m >= 70) return 8;
-  if (m >= 60) return 7;
-  if (m >= 50) return 6;
-  if (m >= 45) return 5;
-  if (m >= 40) return 4;
-  return 0;
+  // Grade point = marks out of 100, scaled down to a 10-point scale
+  const gp = m / 10;
+  return Math.max(0, Math.min(10, gp));
 }
 
 function cgpaGrade(c) {
