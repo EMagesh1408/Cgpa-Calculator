@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CGPA Calculator | Guru Nanak College</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #15294D;
+    --navy-light: #24477E;
+    --gold: #C99A2E;
+    --gold-light: #EFD89A;
+    --cream: #FAF6EE;
+    --card: #FFFFFF;
+    --ink: #1E2430;
+    --muted: #8A8F9C;
+    --line: #ECE7DA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 48px;
+  }
+
+  /* ---------- Header ---------- */
+  .top-bar {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: white;
+    text-align: center;
+    padding: 30px 20px 24px;
+    border-bottom: 3px solid var(--gold);
+    box-shadow: 0 6px 18px rgba(21,41,77,0.22);
+  }
+  .top-bar-title {
+    font-family: 'Lora', serif;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .top-bar-by {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.75);
+    margin-top: 4px;
+  }
+  .top-bar-by span { color: var(--gold-light); font-weight: 700; }
+  .top-bar-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--gold-light);
+    margin-top: 8px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .formula-note {
+    max-width: 480px;
+    margin: 14px auto 0;
+    padding: 8px 18px;
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  .container { max-width: 480px; margin: 0 auto; padding: 18px 16px 0; }
+
+  /* ---------- Semester cards ---------- */
+  .sem-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(21,41,77,0.07);
+    border: 1px solid var(--line);
+  }
+  .sem-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sem-badge {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+  .sem-name-input {
+    border: none;
+    outline: none;
+    font-family: 'Lora', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    background: transparent;
+    width: 140px;
+  }
+  .btn-remove-sem {
+    background: none;
+    border: none;
+    color: #D8D2C2;
+    font-size: 22px;
+    cursor: pointer;
+    margin-left: auto;
+    line-height: 1;
+    transition: color 0.15s;
+  }
+  .btn-remove-sem:hover { color: #C0392B; }
+
+  .col-headers {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-right: 28px;
+  }
+  .col-h { font-size: 10.5px; color: var(--muted); font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; }
+  .col-h.sub { flex: 1; }
+  .col-h.marks { width: 72px; text-align: center; }
+  .col-h.credits { width: 52px; text-align: center; }
+
+  .subject-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .subject-name {
+    flex: 1;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 13.5px;
+    font-family: 'Inter', sans-serif;
+    background: #FBFAF6;
+    outline: none;
+    color: var(--ink);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .subject-name::placeholder { color: #B7BAC4; }
+  .subject-name:focus { border-color: var(--gold); background: white; }
+
+  .marks-wrap, .credits-wrap { display: flex; flex-direction: column; align-items: center; }
+  .marks-input, .credits-input {
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 6px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+    text-align: center;
+    background: #FBFAF6;
+    outline: none;
+    color: var(--navy);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .marks-input { width: 72px; }
+  .credits-input { width: 52px; }
+  .marks-input:focus, .credits-input:focus { border-color: var(--gold); background: white; }
+  .marks-label { font-size: 9.5px; color: var(--muted); text-align: center; margin-top: 3px; letter-spacing: 0.2px; }
+
+  .btn-remove-sub {
+    background: none;
+    border: none;
+    color: #D8D2C2;
+    font-size: 19px;
+    cursor: pointer;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: color 0.15s;
+  }
+  .btn-remove-sub:hover { color: #C0392B; }
+
+  .btn-add-subject {
+    width: 100%;
+    background: #FBF6E8;
+    border: 1.5px dashed var(--gold);
+    border-radius: 10px;
+    color: #8A6A12;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: background 0.15s;
+  }
+  .btn-add-subject:hover { background: #F5EBC9; }
+
+  .add-btn-row { margin-bottom: 18px; }
+  .btn-add-sem {
+    width: 100%;
+    background: white;
+    border: 2px dashed var(--navy-light);
+    border-radius: 12px;
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-add-sem:hover { background: #EEF2F8; }
+
+  .calc-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold), #B8860B);
+    color: var(--navy);
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    padding: 16px;
+    cursor: pointer;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 14px rgba(201,154,46,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .calc-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(201,154,46,0.45); }
+  .calc-btn:active { transform: translateY(0); }
+
+  /* ---------- Result card ---------- */
+  .result-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 28px 20px 22px;
+    box-shadow: 0 4px 20px rgba(21,41,77,0.10);
+    border: 1px solid var(--line);
+    text-align: center;
+    display: none;
+  }
+  .result-card.show { display: block; animation: popIn 0.5s cubic-bezier(.21,1.02,.73,1) both; }
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .result-label { font-size: 12.5px; color: var(--muted); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+
+  .gpa-ring {
+    --pct: 0;
+    width: 168px;
+    height: 168px;
+    border-radius: 50%;
+    background: conic-gradient(var(--gold) calc(var(--pct) * 1%), #EFEAE0 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    position: relative;
+  }
+  .gpa-ring::before {
+    content: '';
+    position: absolute;
+    inset: 11px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: inset 0 1px 4px rgba(21,41,77,0.08);
+  }
+  .gpa-ring-inner { position: relative; z-index: 1; }
+  .result-cgpa { font-family: 'Lora', serif; font-size: 44px; font-weight: 700; color: var(--navy); line-height: 1; }
+  .result-cgpa-out { font-size: 13px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+  .grade-badge {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-top: 4px;
+  }
+  .result-meta { font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+  .sem-results { margin-top: 20px; text-align: left; border-top: 1px solid var(--line); padding-top: 16px; }
+  .sem-results-title { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 12px; }
+  .sem-result-row { padding: 8px 0; }
+  .sem-result-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; color: var(--ink); margin-bottom: 5px; }
+  .sem-result-top .sname { font-weight: 600; }
+  .sem-result-top .scount { color: var(--muted); font-size: 11.5px; }
+  .sgpa-val { font-weight: 700; color: var(--navy); font-family: 'Lora', serif; font-size: 15px; }
+  .sgpa-bar-track { height: 6px; background: #EFEAE0; border-radius: 4px; overflow: hidden; }
+  .sgpa-bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--navy-light)); border-radius: 4px; transition: width 0.6s ease; }
+
+  .footer {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 28px;
+    line-height: 1.6;
+  }
+  .footer span { color: var(--navy); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-title">🎓 CGPA Calculator</div>
+  <div class="top-bar-by">Created by <span>Magesh</span></div>
+  <div class="top-bar-sub">Guru Nanak College &middot; B.Sc Computer Science &middot; Final Year Student</div>
+</div>
+<div class="formula-note">GPA / CGPA = &Sigma;(Credits &times; Grade Point) &divide; &Sigma;Credits &mdash; enter each subject's credits for an accurate result.</div>
+
+<div class="container">
+  <div id="semList"></div>
+
+  <div class="add-btn-row">
+    <button class="btn-add-sem" onclick="addSemester()">+ Add Semester</button>
+  </div>
+
+  <button class="calc-btn" onclick="calculate()">Calculate CGPA</button>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-label">Your CGPA</div>
+    <div class="gpa-ring" id="gpaRing">
+      <div class="gpa-ring-inner">
+        <div class="result-cgpa" id="cgpaVal">--</div>
+        <div class="result-cgpa-out">out of 10</div>
+      </div>
+    </div>
+    <div id="gradeVal"></div>
+    <div class="result-meta" id="metaVal"></div>
+    <div class="sem-results" id="semResults"></div>
+  </div>
+
+  <div class="footer">
+    Created by <span>Magesh</span>, a B.Sc Computer Science final-year student at Guru Nanak College.
+  </div>
+</div>
+
+<script>
+function marksToGradePoint(marks) {
+  const m = parseFloat(marks);
+  if (isNaN(m) || marks === '') return null;
+  if (m >= 90) return 10;
+  if (m >= 80) return 9;
+  if (m >= 70) return 8;
+  if (m >= 60) return 7;
+  if (m >= 50) return 6;
+  if (m >= 45) return 5;
+  if (m >= 40) return 4;
+  return 0;
+}
+
+function cgpaGrade(c) {
+  if (c >= 9.5) return { label: 'Outstanding', color: '#0F7B47' };
+  if (c >= 8.5) return { label: 'Excellent',   color: '#1F8A57' };
+  if (c >= 7.5) return { label: 'Very Good',   color: '#2E7D32' };
+  if (c >= 6.5) return { label: 'Good',        color: '#8A6A12' };
+  if (c >= 5.5) return { label: 'Above Average', color: '#B8860B' };
+  if (c >= 4.0) return { label: 'Pass',        color: '#C99A2E' };
+  return { label: 'Fail', color: '#C0392B' };
+}
+
+function ordinal(n) {
+  return n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th';
+}
+
+let semesters = [];
+
+function addSemester(name, subjects) {
+  const idx = semesters.length;
+  const semName = name || `${idx + 1}${ordinal(idx + 1)} Sem`;
+  semesters.push({
+    name: semName,
+    subjects: subjects || [{ name: '', marks: '', credits: '' }]
+  });
+  render();
+}
+
+function removeSemester(idx) {
+  semesters.splice(idx, 1);
+  render();
+}
+
+function addSubject(si) {
+  semesters[si].subjects.push({ name: '', marks: '', credits: '' });
+  render();
+}
+
+function removeSubject(si, xi) {
+  semesters[si].subjects.splice(xi, 1);
+  render();
+}
+
+function render() {
+  document.getElementById('semList').innerHTML = semesters.map((sem, si) => `
+    <div class="sem-card" id="card${si}">
+      <div class="sem-title">
+        <span class="sem-badge">SEM ${si + 1}</span>
+        <input class="sem-name-input" type="text" value="${esc(sem.name)}"
+          oninput="semesters[${si}].name=this.value">
+        <button class="btn-remove-sem" onclick="removeSemester(${si})">×</button>
+      </div>
+      <div class="col-headers">
+        <span class="col-h sub">Subject</span>
+        <span class="col-h marks">Marks/100</span>
+        <span class="col-h credits">Credits</span>
+      </div>
+      ${sem.subjects.map((sub, xi) => `
+        <div class="subject-row">
+          <input class="subject-name" type="text" placeholder="Enter your subject"
+            value="${esc(sub.name)}"
+            oninput="semesters[${si}].subjects[${xi}].name=this.value">
+          <div class="marks-wrap">
+            <input class="marks-input" type="number" min="0" max="100" placeholder="--"
+              value="${sub.marks}"
+              oninput="semesters[${si}].subjects[${xi}].marks=this.value">
+            <div class="marks-label">out of 100</div>
+          </div>
+          <div class="credits-wrap">
+            <input class="credits-input" type="number" min="0" max="10" step="0.5" placeholder="--"
+              value="${sub.credits !== undefined ? sub.credits : ''}"
+              oninput="semesters[${si}].subjects[${xi}].credits=this.value">
+            <div class="marks-label">credits</div>
+          </div>
+          <button class="btn-remove-sub" onclick="removeSubject(${si},${xi})">×</button>
+        </div>
+      `).join('')}
+      <button class="btn-add-subject" onclick="addSubject(${si})">+ Add Subject</button>
+    </div>
+  `).join('');
+}
+
+function calculate() {
+  let allWeightedSum = 0, allCreditSum = 0, allCount = 0;
+  const semRows = [];
+
+  semesters.forEach(sem => {
+    let semWeightedSum = 0, semCreditSum = 0, semCount = 0;
+
+    sem.subjects.forEach(sub => {
+      const gp = marksToGradePoint(sub.marks);
+      if (gp !== null) {
+        let credit = parseFloat(sub.credits);
+        if (isNaN(credit) || credit <= 0) credit = 1; // assume 1 credit if left blank
+        semWeightedSum += gp * credit;
+        semCreditSum += credit;
+        semCount++;
+      }
+    });
+
+    const sgpa = semCreditSum > 0 ? semWeightedSum / semCreditSum : null;
+    semRows.push({ name: sem.name, sgpa, count: semCount });
+
+    allWeightedSum += semWeightedSum;
+    allCreditSum += semCreditSum;
+    allCount += semCount;
+  });
+
+  const cgpa = allCreditSum > 0 ? allWeightedSum / allCreditSum : null;
+  const card = document.getElementById('resultCard');
+  card.classList.add('show');
+
+  if (cgpa === null) {
+    document.getElementById('gpaRing').style.setProperty('--pct', 0);
+    document.getElementById('cgpaVal').textContent = '--';
+    document.getElementById('gradeVal').innerHTML = '<span style="color:#8A8F9C;font-size:13px;">Enter marks above</span>';
+    document.getElementById('metaVal').textContent = '';
+    document.getElementById('semResults').innerHTML = '';
+    return;
+  }
+
+  const grade = cgpaGrade(cgpa);
+  document.getElementById('gpaRing').style.setProperty('--pct', (cgpa / 10 * 100).toFixed(1));
+  document.getElementById('cgpaVal').textContent = cgpa.toFixed(2);
+  document.getElementById('gradeVal').innerHTML =
+    `<span class="grade-badge" style="background:${grade.color}1A;color:${grade.color}">${grade.label}</span>`;
+  document.getElementById('metaVal').textContent =
+    `${allCount} subjects · ${allCreditSum} credits · ${semesters.length} semester${semesters.length > 1 ? 's' : ''}`;
+  document.getElementById('semResults').innerHTML =
+    `<div class="sem-results-title">Semester-wise SGPA</div>` +
+    semRows.map(r => `
+      <div class="sem-result-row">
+        <div class="sem-result-top">
+          <span class="sname">${esc(r.name)} <span class="scount">· ${r.count} subjects</span></span>
+          <span class="sgpa-val">${r.sgpa !== null ? r.sgpa.toFixed(2) : '--'}</span>
+        </div>
+        <div class="sgpa-bar-track">
+          <div class="sgpa-bar-fill" style="width:${r.sgpa !== null ? Math.min(r.sgpa / 10 * 100, 100) : 0}%"></div>
+        </div>
+      </div>
+    `).join('');
+
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// 1st Sem preloaded with 3 blank subject rows
+addSemester('1st Sem', [
+  { name: '', marks: '', credits: '' },
+  { name: '', marks: '', credits: '' },
+  { name: '', marks: '', credits: '' },
+]);
+</script>
+</body>
+</html>
